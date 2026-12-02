@@ -1,0 +1,159 @@
+/* estilo.css - aparência da página */
+
+/* guardei as cores em variáveis para trocar tudo de uma vez se precisar */
+:root {
+  --azul: #1d4f91;
+  --azul-claro: #e8f0fb;
+  --fundo: #f3f5f9;
+  --borda: #d5dbe6;
+  --texto: #1c2430;
+  --cinza: #5b6573;
+  --erro: #b3261e;
+  --erro-fundo: #fdecea;
+  --ok: #1b6e3c;
+  --ok-fundo: #e6f4ea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.4;
+}
+
+header {
+  background: var(--azul);
+  color: #fff;
+  padding: 18px 24px;
+}
+header h1 { margin: 0; font-size: 1.5rem; }
+header p { margin: 4px 0 0; opacity: 0.85; font-size: 0.95rem; }
+
+/* menu das abas */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--borda);
+}
+nav button {
+  border: 1px solid var(--borda);
+  background: #fff;
+  color: var(--texto);
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+nav button:hover { background: var(--azul-claro); }
+nav button.ativa { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+main {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+/* só a aba escolhida aparece */
+section {
+  display: none;
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 20px;
+}
+section.visivel { display: block; }
+h2 { margin-top: 0; }
+
+/* caixa de aviso */
+.aviso {
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-weight: bold;
+}
+.aviso.ok { background: var(--ok-fundo); color: var(--ok); }
+.aviso.erro { background: var(--erro-fundo); color: var(--erro); }
+.escondido { display: none; }
+
+/* formulários */
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--fundo);
+  border-radius: 8px;
+}
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--cinza); }
+input, select {
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #fff;
+  color: var(--texto);
+}
+input:disabled { background: #eceff3; color: var(--cinza); }
+input:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}
+.busca { margin-bottom: 12px; max-width: 360px; }
+.marcar { flex-direction: row; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--texto); }
+.ajuda { color: var(--cinza); }
+.botoes { display: flex; gap: 8px; }
+
+/* botões */
+button {
+  padding: 8px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--texto);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+button:hover { background: var(--azul-claro); }
+button.principal { background: var(--azul); border-color: var(--azul); color: #fff; }
+button.principal:hover { background: #17407a; }
+button.perigo { color: var(--erro); border-color: var(--erro); }
+button.perigo:hover { background: var(--erro-fundo); }
+
+/* tabelas */
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--borda); font-size: 0.93rem; }
+th { background: var(--azul-claro); color: var(--azul); }
+td.acoes { white-space: nowrap; }
+td.acoes button { padding: 4px 10px; font-size: 0.85rem; margin-right: 4px; }
+td.vazio { text-align: center; color: var(--cinza); padding: 20px; }
+
+.status { font-weight: bold; }
+.status-ATIVA { color: var(--ok); }
+.status-INATIVA { color: var(--cinza); }
+.status-CANCELADA { color: var(--erro); }
+
+pre {
+  background: #1c2430;
+  color: #e8edf5;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+}
+code { background: var(--azul-claro); padding: 1px 5px; border-radius: 4px; }
+
+/* telas pequenas: a tabela rola para o lado em vez de quebrar a página */
+@media (max-width: 700px) {
+  section { overflow-x: auto; padding: 14px; }
+  table { min-width: 560px; }
+  nav, header { padding-left: 16px; padding-right: 16px; }
+}

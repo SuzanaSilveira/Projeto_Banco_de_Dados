@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academia - Sistema de Gestão</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <header>
+    <h1>Academia</h1>
+    <p>Sistema de gestão: alunos, planos, matrículas e treinos</p>
+  </header>
+
+  <!-- menu: cada botão abre uma aba -->
+  <nav>
+    <button data-aba="alunos">Alunos</button>
+    <button data-aba="planos">Planos</button>
+    <button data-aba="matriculas">Matrículas</button>
+    <button data-aba="treinos">Treinos</button>
+    <button data-aba="auditoria">Auditoria</button>
+    <button data-aba="seguranca">Segurança</button>
+  </nav>
+
+  <main>
+    <!-- caixa de mensagens (sucesso ou erro) -->
+    <div id="aviso" class="aviso escondido" role="status"></div>
+
+    <!-- ===== ALUNOS ===== -->
+    <section id="aba-alunos">
+      <h2>Alunos</h2>
+      <form id="form-aluno" class="formulario">
+        <input type="hidden" id="aluno-id">
+        <label>Nome
+          <input type="text" id="aluno-nome" maxlength="100" required>
+        </label>
+        <label>CPF (só números)
+          <input type="text" id="aluno-cpf" maxlength="11" pattern="\d{11}" inputmode="numeric" required>
+        </label>
+        <label>Telefone
+          <input type="text" id="aluno-telefone" maxlength="15">
+        </label>
+        <div class="botoes">
+          <button type="submit" class="principal" id="btn-salvar-aluno">Cadastrar</button>
+          <button type="button" id="btn-cancelar-aluno" hidden>Cancelar edição</button>
+        </div>
+      </form>
+
+      <label class="busca">Buscar por nome
+        <input type="search" id="busca-aluno" placeholder="Digite parte do nome">
+      </label>
+
+      <table>
+        <thead><tr><th>#</th><th>Nome</th><th>CPF</th><th>Telefone</th><th>Ações</th></tr></thead>
+        <tbody id="tabela-alunos"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== PLANOS ===== -->
+    <section id="aba-planos">
+      <h2>Planos</h2>
+      <form id="form-plano" class="formulario">
+        <label>Nome do plano
+          <input type="text" id="plano-nome" maxlength="50" required>
+        </label>
+        <label>Descrição
+          <input type="text" id="plano-descricao" maxlength="255">
+        </label>
+        <label>Duração (meses)
+          <input type="number" id="plano-duracao" min="1" step="1" required>
+        </label>
+        <label>Valor (R$)
+          <input type="number" id="plano-valor" min="0.01" step="0.01" required>
+        </label>
+        <label>Professor responsável
+          <select id="plano-professor" required></select>
+        </label>
+        <div class="botoes">
+          <button type="submit" class="principal">Cadastrar plano</button>
+        </div>
+      </form>
+
+      <table>
+        <thead><tr><th>#</th><th>Plano</th><th>Descrição</th><th>Duração</th><th>Valor</th><th>Professor</th></tr></thead>
+        <tbody id="tabela-planos"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== MATRÍCULAS ===== -->
+    <section id="aba-matriculas">
+      <h2>Matrículas</h2>
+      <form id="form-matricula" class="formulario">
+        <label>Aluno
+          <select id="matricula-aluno" required></select>
+        </label>
+        <label>Plano
+          <select id="matricula-plano" required></select>
+        </label>
+        <div class="botoes">
+          <button type="submit" class="principal">Matricular</button>
+        </div>
+      </form>
+
+      <label class="marcar">
+        <input type="checkbox" id="so-ativas"> Mostrar só as ativas (consulta a view do banco)
+      </label>
+
+      <table id="tabela-todas">
+        <thead><tr><th>#</th><th>Aluno</th><th>Plano</th><th>Início</th><th>Fim</th><th>Status</th><th>Valor</th><th>Ações</th></tr></thead>
+        <tbody id="corpo-matriculas"></tbody>
+      </table>
+
+      <table id="tabela-ativas" hidden>
+        <thead><tr><th>Aluno</th><th>Plano</th><th>Início</th><th>Fim</th></tr></thead>
+        <tbody id="corpo-ativas"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== TREINOS ===== -->
+    <section id="aba-treinos">
+      <h2>Treinos</h2>
+      <table>
+        <thead><tr><th>#</th><th>Treino</th><th>Objetivo</th><th>Professor</th><th>Exercícios</th><th></th></tr></thead>
+        <tbody id="tabela-treinos"></tbody>
+      </table>
+
+      <div id="detalhe-treino" hidden>
+        <h3 id="titulo-detalhe"></h3>
+        <table>
+          <thead><tr><th>Exercício</th><th>Grupo muscular</th><th>Séries</th><th>Repetições</th><th>Carga (kg)</th></tr></thead>
+          <tbody id="tabela-exercicios"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== AUDITORIA ===== -->
+    <section id="aba-auditoria">
+      <h2>Auditoria das matrículas</h2>
+      <p class="ajuda">Cada vez que o status de uma matrícula muda, o gatilho do banco registra aqui.</p>
+      <table>
+        <thead><tr><th>#</th><th>Matrícula</th><th>De</th><th>Para</th><th>Usuário</th><th>Quando</th></tr></thead>
+        <tbody id="tabela-auditoria"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== SEGURANÇA ===== -->
+    <section id="aba-seguranca">
+      <h2>Demonstração de SQL injection</h2>
+      <p class="ajuda">
+        Digite um nome (ex.: <code>Maria S. Silva</code>) ou o ataque <code>x' OR '1'='1</code>
+        e compare a busca vulnerável (concatena o texto no SQL) com a segura (usa parâmetro).
+      </p>
+      <div class="formulario">
+        <label>Nome
+          <input type="text" id="demo-nome" value="x' OR '1'='1">
+        </label>
+        <div class="botoes">
+          <button type="button" id="btn-vulneravel" class="perigo">Busca vulnerável</button>
+          <button type="button" id="btn-seguro" class="principal">Busca segura</button>
+        </div>
+      </div>
+      <pre id="demo-saida">O resultado aparece aqui.</pre>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

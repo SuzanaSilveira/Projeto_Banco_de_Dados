@@ -1,0 +1,13 @@
+{
+  "name": "academia-app",
+  "version": "1.0.0",
+  "description": "Interface web do sistema de academia (trabalho de Banco de Dados)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mysql2": "^3.24.6"
+  }
+}
