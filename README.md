@@ -1,11 +1,11 @@
 # Sistema de Academia: Projeto de Banco de Dados
 
 Trabalho da disciplina de **Banco de Dados** (Engenharia de Computação, 2026/2).
-Eu modelei e implementei o banco de dados de uma academia: alunos, planos, matrículas, professores, treinos e exercícios. O projeto vai do modelo conceitual (MER) até uma aplicação que acessa o banco.
+Eu modelei e implementei o banco de dados de uma academia: alunos, planos, matrículas, professores, treinos e exercícios. O projeto vai do modelo conceitual (MER) até um site que acessa o banco.
 
 **Autor:** Suzana Silveira
-**Professora:** [Nome da Professora]
-**Data:** novembro de 2026
+**Professora:** Wilcilene
+**Data:** dezembro de 2026
 
 ---
 
@@ -42,7 +42,9 @@ A academia precisa controlar quem está matriculado, em qual plano, e quais trei
 | MySQL Workbench | Executar o SQL e gerar o diagrama |
 | draw.io | Desenho do MER |
 | Node.js (LTS) | Aplicação que acessa o banco |
+| Express | Servidor do site (rotas da API) |
 | `mysql2` | Driver do MySQL para Node.js |
+| HTML, CSS e JavaScript | Páginas do site (pasta `public`) |
 
 ## 3. Arquivos do projeto
 
@@ -50,7 +52,8 @@ A academia precisa controlar quem está matriculado, em qual plano, e quais trei
 | --- | --- |
 | `MER_Academia_Atividade_6.drawio.pdf` | Modelo Entidade-Relacionamento |
 | `academia.sql` | Criação do banco, dados, consultas, índice, transações, view, procedure, função, gatilhos e usuário da aplicação |
-| `app_academia_dao.js` | Aplicação em Node.js com padrão DAO |
+| `app_academia_dao.js` | Demonstração no terminal: driver, pool, padrão DAO e SQL injection |
+| `academia-app/` | Site completo (Node + Express + `mysql2`), descrito na seção 4.3 |
 | `README.md` | Este arquivo |
 
 ## 4. Como executar
@@ -67,7 +70,7 @@ O script começa com `DROP DATABASE IF EXISTS academia;`, então posso executá-
 
 Para demonstrar uma parte só, seleciono as linhas com o mouse e executo com **Ctrl + Shift + Enter**. As linhas que começam com `-- TESTE DE ERRO` são comandos que **devem falhar**, para provar que as regras funcionam. Para rodá-los, tiro o `-- ` e executo cada um sozinho.
 
-### 4.2 Rodar a aplicação
+### 4.2 Rodar a demonstração no terminal
 
 Com o banco já criado:
 
@@ -77,6 +80,33 @@ node app_academia_dao.js
 ```
 
 A aplicação usa o usuário `app_academia`, que o próprio script SQL cria (linhas 476-481). A senha do script (`Senha#Forte123`) é só para este trabalho, em ambiente local.
+
+### 4.3 Rodar o site
+
+Com o banco já criado, na pasta `academia-app`:
+
+```
+npm install
+npm start
+```
+
+Abra `http://localhost:3000`. O menu tem as abas **Alunos**, **Planos**, **Matrículas**, **Treinos**, **Auditoria** e **Segurança**. A aba Auditoria mostra o `log_matricula` preenchido pelo gatilho, e a aba Segurança repete a demonstração do SQL injection.
+
+Se o site não conectar:
+
+- `Access denied`: a senha do `db.js` está diferente da senha do usuário `app_academia` no MySQL.
+- `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`: falta `allowPublicKeyRetrieval: true` no `db.js` (já está no arquivo entregue).
+
+Estrutura do site:
+
+| Pasta ou arquivo | Função |
+| --- | --- |
+| `db.js` | Cria o pool de conexões, com o usuário `app_academia` |
+| `server.js` | Servidor Express: recebe o pedido do navegador, chama o DAO e devolve JSON |
+| `dao/` | Uma classe por tabela (`AlunoDAO`, `PlanoDAO`, `MatriculaDAO`, `TreinoDAO`, `ProfessorDAO`, `LogDAO`) |
+| `public/` | Páginas do site: `index.html`, `app.js` e `estilo.css` |
+
+Caminho de um pedido: navegador (`app.js`, `fetch`) → rota no `server.js` → DAO (SQL com `?`) → pool do `db.js` → MySQL, e a resposta volta pelo mesmo caminho. A lista de alunos sai em ordem alfabética pelo nome (`ORDER BY nome`), porque é como a recepção procura; por isso a coluna `#` (o id) não aparece em ordem.
 
 ## 5. Modelagem
 
@@ -92,7 +122,7 @@ O MER tem 6 entidades e os relacionamentos abaixo.
 | elabora | PROFESSOR e TREINO | 1:N |
 | composto por | TREINO e EXERCÍCIO | N:M |
 
-**Participação.** Considerei participação **total** do lado N dos relacionamentos 1:N: toda matrícula tem um aluno e um plano, todo plano tem um professor e todo treino foi elaborado por um professor. Isso aparece no banco como `NOT NULL` na chave estrangeira. O lado 1 tem participação parcial, porque um aluno pode existir sem matrícula e um professor sem treino.
+**Participação.** Considerei participação **total** do lado N dos relacionamentos 1:N: toda matrícula tem um aluno e um plano, todo plano tem um professor e todo treino foi elaborado por um professor. Isso aparece no banco como `NOT NULL` na chave estrangeira. O lado 1 tem participação parcial, porque um aluno pode existir sem matrícula e um professor sem treino (o professor 3, Paulo, tem plano e nenhum treino). No N:M entre treino e exercício, os dois lados são parciais, porque o banco não obriga nenhum deles.
 
 ### 5.2 Modelo relacional
 
@@ -132,7 +162,7 @@ Onde cada item do enunciado está implementado. Os números são **linhas do arq
 | 9 | Gatilho | `trg_audita_status` 349-356; `trg_valida_datas` 359-365; teste 369-371 |
 | 10 | Índice | 374-397 (`EXPLAIN` antes na 386, `CREATE INDEX` na 388, `EXPLAIN` depois na 391) |
 | 11 | Transação | `ROLLBACK` 402-406; `COMMIT` 409-415 |
-| 12 | Conexão aplicação-BD | `app_academia_dao.js` e usuário em 476-481 |
+| 12 | Conexão aplicação-BD | Usuário `app_academia` em 476-481; driver, pool e consulta parametrizada em `academia-app/db.js` e `dao/`; demonstração no terminal em `app_academia_dao.js` |
 
 ### Contexto de uso de cada item
 
@@ -142,9 +172,9 @@ Onde cada item do enunciado está implementado. Os números são **linhas do arq
 
 **Gatilhos.** O `trg_audita_status` roda depois de um `UPDATE` em `matricula` e grava em `log_matricula` o status antigo, o novo, o usuário e a hora. O `trg_valida_datas` roda antes do `INSERT` e bloqueia uma matrícula com data final anterior à inicial.
 
-**Índice.** Busquei alunos pelo nome, que é a consulta mais comum na recepção. Com 4 alunos o MySQL nem usaria um índice, então o script insere 10.000 alunos de teste. Antes do índice o `EXPLAIN` mostra `type = ALL` (lê a tabela toda, cerca de 10.000 linhas). Depois de criar `idx_aluno_nome`, mostra `type = ref` com 1 linha. O índice é uma B-tree, boa para igualdade e para faixas. O custo é espaço extra e escritas um pouco mais lentas. Depois dos testes, o script apaga os alunos de teste.
+**Índice.** Busquei alunos pelo nome, que é a consulta mais comum na recepção. Com 4 alunos o MySQL nem usaria um índice, então o script insere 10.000 alunos de teste. Antes do índice o `EXPLAIN` mostra `type = ALL` (lê a tabela toda, 10004 linhas no meu teste). Depois de criar `idx_aluno_nome`, mostra `type = ref` com 1 linha. O índice é uma B-tree, boa para igualdade e para faixas. O custo é espaço extra e escritas um pouco mais lentas. Depois dos testes, o script apaga os alunos de teste.
 
-**Transação.** Mostrei os dois caminhos. No primeiro, insiro um aluno, conto 5 e dou `ROLLBACK`: a contagem volta a 4. No segundo, insiro o aluno e a matrícula dele juntos e dou `COMMIT`.
+**Transação.** Mostrei os dois caminhos. No primeiro, insiro um aluno, conto 5 e dou `ROLLBACK`: a contagem volta a 4. No segundo, insiro o aluno e a matrícula dele juntos e dou `COMMIT`. O `ROLLBACK` desfaz o aluno, mas o contador do `AUTO_INCREMENT` já tinha avançado, por isso o id 5 fica pulado e o Pedro entra com o id 6.
 
 - **Atomicidade:** os dois comandos valem juntos ou nenhum vale; o `ROLLBACK` prova isso.
 - **Consistência:** as regras (`CHECK`, `FOREIGN KEY`, `UNIQUE`) valem antes e depois da transação.
@@ -213,22 +243,27 @@ O resultado é o professor 3 (Paulo), que tem um plano e nenhum treino.
 
 **Consulta parametrizada.** Na aplicação, os valores vão separados do SQL, com `?`. Para demonstrar o problema, deixei também uma versão **vulnerável** que concatena texto. Com a entrada `x' OR '1'='1`, a versão vulnerável devolve todos os alunos, e a segura devolve vazio, porque procura um aluno com esse nome.
 
-### A aplicação (`app_academia_dao.js`)
+### A aplicação (`app_academia_dao.js` e `academia-app`)
 
 | Parte | O que faz |
 | --- | --- |
 | Driver `mysql2` | Faz a ponte entre o Node.js e o MySQL |
-| Pool de conexões | Mantém até 5 conexões abertas e reaproveita |
+| Pool de conexões | Mantém até 5 conexões abertas e reaproveita, em vez de abrir uma por pedido |
 | `AlunoDAO` | Reúne o SQL da tabela `aluno`: inserir, buscar, atualizar, remover |
 | `MatriculaDAO` | Lê a view `vw_matriculas_ativas` e chama a procedure `sp_matricular_aluno` |
-| `main()` | Demonstra a busca, o ataque, o CRUD e a listagem |
+| `main()` (terminal) | Demonstra a busca, o ataque, o CRUD e a listagem |
+| `server.js` (site) | Rotas da API (`/api/alunos`, `/api/matriculas`, `/api/auditoria` e outras) que chamam os DAOs |
 
 O **DAO** (*Data Access Object*) isola o acesso ao banco em classes. O resto do programa só chama métodos como `inserir()`, sem escrever SQL. Se o banco mudar, só o DAO muda.
+
+**Opções de conexão no `db.js`.** `dateStrings: true` faz a data chegar como texto (`2026-10-01`), sem horário nem mudança de dia por fuso. `allowPublicKeyRetrieval: true` é exigido pelo MySQL 8 para o usuário novo logar sem SSL, e uso o endereço `127.0.0.1` porque o `localhost` deu problema na minha máquina.
 
 ## 9. Dificuldades e limitações
 
 - A fonte de dados é pequena e fictícia, só para demonstração.
 - A divisão da álgebra relacional também não existe no SQL. Simulei com `GROUP BY` e `HAVING COUNT` (linhas 267-273).
 - As tabelas de generalização (`pessoa`, `aluno_esp`, `professor_esp`, linhas 458-474) estão na seção de extras do SQL e não fazem parte dos 12 itens nem do fluxo principal do sistema.
-- A senha do usuário da aplicação está escrita no código. Num sistema real ela ficaria em uma variável de ambiente.
+- A senha do usuário da aplicação está escrita no código (`db.js` e `app_academia_dao.js`). Num sistema real ela ficaria em uma variável de ambiente.
+- O site não tem login: qualquer pessoa que abrir `http://localhost:3000` usa todas as telas. Para o trabalho ele roda só no meu computador.
+- Testei o script e o site num servidor MariaDB 10.11, que é parecido com o MySQL 8 mas não idêntico. Por isso rodo o script de novo no MySQL 8 do Workbench antes de apresentar.
 - O script usa `SET SESSION cte_max_recursion_depth`, que existe no MySQL 8. Em MariaDB o nome da variável é outro.
